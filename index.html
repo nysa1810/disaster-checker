@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Disaster Risk Checker</title>
+
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(135deg,#023e8a,#90e0ef);
+}
+
+header {
+  background:#03045e;
+  color:white;
+  padding:16px;
+  text-align:center;
+  font-size:22px;
+}
+
+.container {
+  max-width:900px;
+  margin:20px auto;
+  padding:15px;
+}
+
+.card {
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+
+h2 {
+  margin-top:0;
+}
+
+input, select, button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+  font-size:16px;
+}
+
+button {
+  background:#0077b6;
+  color:white;
+  font-weight:bold;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#005f8e;
+}
+
+#result {
+  margin-top:15px;
+  font-size:16px;
+}
+
+.error {
+  color:#d00000;
+  font-weight:bold;
+}
+
+.success {
+  color:#007200;
+}
+
+@media (max-width: 600px) {
+  header { font-size:18px; }
+  h2 { font-size:18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🌍 Disaster Risk Checker
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <h2>Check Disaster Risk</h2>
+
+    <input id="location" placeholder="Enter city (e.g. Mumbai,IN)" />
+
+    <select id="disaster">
+      <option>Flood</option>
+      <option>Heatwave</option>
+      <option>Cyclone</option>
+      <option>Earthquake</option>
+    </select>
+
+    <button onclick="getForecast()">Check Risk</button>
+
+    <div id="result"></div>
+
+  </div>
+</div>
+
+<script>
+const API_KEY = "456847c1b5782d69d196df47ea97dc1d";
+
+/* -------- MAIN FUNCTION -------- */
+async function getForecast() {
+  const location = document.getElementById("location").value.trim();
+  const disaster = document.getElementById("disaster").value;
+  const resultBox = document.getElementById("result");
+
+  if (!location) {
+    resultBox.innerHTML = "<span class='error'>Please enter a city name</span>";
+    return;
+  }
+
+  resultBox.innerHTML = "⏳ Fetching weather data...";
+
+  try {
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
+      location
+    )}&units=metric&appid=${API_KEY}`;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    /* FIXED CITY NOT FOUND CHECK */
+    if (response.status !== 200) {
+      resultBox.innerHTML =
+        "<span class='error'>City not found. Try: Mumbai,IN</span>";
+      return;
+    }
+
+    let riskLevel = "Low";
+    if (data.main.temp > 40) riskLevel = "High";
+    else if (data.main.temp > 30) riskLevel = "Moderate";
+
+    resultBox.innerHTML = `
+      <div class="success">
+        🌦 Weather: ${data.weather[0].description}<br>
+        🌡 Temperature: ${data.main.temp} °C<br>
+        ⚠ Disaster Type: ${disaster}<br>
+        🚨 Risk Level: <b>${riskLevel}</b><br>
+        💡 Advice: Follow local safety guidelines
+      </div>
+    `;
+  } catch (error) {
+    resultBox.innerHTML =
+      "<span class='error'>Network error. Please try again.</span>";
+  }
+}
+</script>
+
+</body>
+</html>
+
